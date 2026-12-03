@@ -7,6 +7,8 @@ import { ReportView } from './components/ReportView';
 import { FxOverlay } from './components/transitions/FxOverlay';
 import { sampleSophonPoints } from './components/transitions/sampleSophon';
 import { TesseractLayers } from './components/tesseract/TesseractLayers';
+import { SpaceBackground } from './components/space/SpaceBackground';
+import { space } from './components/space/spaceBus';
 import { stageVariants } from './components/transitions/variants';
 import { INITIAL_PARAMS } from './engine/params';
 import { currentParams, isExplosionUnlocked, replay } from './engine/simulate';
@@ -26,7 +28,17 @@ export default function App() {
   const reduce = useReducedMotion();
   // 色即是空：粒子へ解けている最中（次の時代のステージが現れるまで）
   const dissolving = fx?.type === 'void' && run?.phase === 'micro';
-  const onNext = () => g.dissolveToNext(reduce ? [] : sampleSophonPoints(document.querySelector('.stage')), !!reduce);
+  const onNext = () => {
+    space.surge();
+    g.dissolveToNext(reduce ? [] : sampleSophonPoints(document.querySelector('.stage')), !!reduce);
+  };
+  const lastEra = ERAS.length - 1;
+  // 選んだ瞬間、3D空間は次の時代のテーマカラーへワープする
+  const onChoose = (i: number) => {
+    if (!run) return;
+    space.warp(ERAS[Math.min(run.eraIndex + 1, lastEra)].id);
+    g.choose(i);
+  };
 
   const snaps = useMemo(() => (run ? replay(run) : []), [run]);
   const sharedSnaps = useMemo(() => (shared ? replay(shared) : []), [shared]);
@@ -39,6 +51,11 @@ export default function App() {
     : inGame ? ERAS[Math.min(run.eraIndex, ERAS.length - 1)]
     : null;
   const mono = !!(inGame && bgEra?.isPresent && run.phase === 'macro');
+  // 3D空間の色：俯瞰ではその時代、選んだ後は次の時代の色
+  const spaceTheme =
+    screen === 'shared' ? ERAS[Math.max(0, sharedSnaps.length - 1)].id
+    : inGame ? ERAS[run.phase === 'macro' ? run.eraIndex : Math.min(run.eraIndex + 1, lastEra)].id
+    : 'title';
 
   let key: string = screen;
   let content: React.ReactNode = null;
@@ -49,7 +66,7 @@ export default function App() {
   else if (inGame) {
     key = `${run.eraIndex}-${run.phase}`;
     if (run.phase === 'macro') {
-      content = <EraMacro eraIndex={run.eraIndex} params={params} explosion={isExplosionUnlocked(snaps)} onChoose={g.choose} />;
+      content = <EraMacro eraIndex={run.eraIndex} params={params} explosion={isExplosionUnlocked(snaps)} onChoose={onChoose} />;
     } else if (run.phase === 'micro' && snaps[run.eraIndex]) {
       content = <LifeMicro snap={snaps[run.eraIndex]} onCommit={g.commitPolicies} onNext={onNext} />;
     } else {
@@ -70,11 +87,18 @@ export default function App() {
     <MotionConfig reducedMotion="user">
       <div className={`app ${mono ? 'is-mono' : ''} ${inGame && run.phase === 'micro' ? 'is-micro' : ''}`}>
         <EraBackground id={bgEra?.id ?? 'title'} gradient={bgEra?.gradient ?? TITLE_BG} mono={mono} />
-        <ParticleCanvas
+        <SpaceBackground
+          themeId={spaceTheme}
           order={screen === 'title' ? 0.05 : params.brain / 100}
           chaos={screen === 'title' ? 0.55 : params.vitality / 100}
-          color={bgEra?.accent ?? '#c9b8ff'}
-          mono={mono}
+          fallback={
+            <ParticleCanvas
+              order={screen === 'title' ? 0.05 : params.brain / 100}
+              chaos={screen === 'title' ? 0.55 : params.vitality / 100}
+              color={bgEra?.accent ?? '#c9b8ff'}
+              mono={mono}
+            />
+          }
         />
         <TesseractLayers
           eraIndex={inGame ? run.eraIndex : screen === 'shared' ? sharedSnaps.length - 1 : -1}
