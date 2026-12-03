@@ -5,6 +5,7 @@ import { LifeFeed } from '../components/LifeFeed';
 import { ParamHUD } from '../components/ParamHUD';
 import { PolicyDeck } from '../components/PolicyDeck';
 import { diff } from '../engine/params';
+import { SophonFrame } from '../components/sophon/SophonFrame';
 import type { EraSnapshot } from '../engine/simulate';
 
 interface Props {
@@ -28,7 +29,8 @@ export function LifeMicro({ snap, onCommit, onNext }: Props) {
       </div>
       <motion.section className="micro__scene" initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ delay: 0.5, duration: 1 }}>
         <p className="micro__scenetext">{era.scene}</p>
-        <div className={`outcome outcome--${snap.kind}`}>
+        <div className={`outcome outcome--${snap.kind} has-sophon`}>
+          <SophonFrame seed={choice.title} tone={snap.kind} delay={0.5} />
           <span className="outcome__label">
             {era.isPresent ? 'あなたが選んだのは ── ' : ''}
             {KIND_LABEL[snap.kind].no} {KIND_LABEL[snap.kind].name}「{choice.title}」

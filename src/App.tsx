@@ -1,10 +1,12 @@
-import { AnimatePresence, MotionConfig, motion } from 'framer-motion';
+import { AnimatePresence, MotionConfig, motion, useReducedMotion } from 'framer-motion';
 import { useMemo } from 'react';
 import { ERAS } from './data/eras';
 import { EraBackground } from './components/EraBackground';
 import { ParticleCanvas } from './components/ParticleCanvas';
 import { ReportView } from './components/ReportView';
 import { FxOverlay } from './components/transitions/FxOverlay';
+import { sampleSophonPoints } from './components/transitions/sampleSophon';
+import { TesseractLayers } from './components/tesseract/TesseractLayers';
 import { stageVariants } from './components/transitions/variants';
 import { INITIAL_PARAMS } from './engine/params';
 import { currentParams, isExplosionUnlocked, replay } from './engine/simulate';
@@ -20,7 +22,11 @@ const TITLE_BG = 'radial-gradient(circle at 50% 50%, #2b1f5c 0%, #120c2e 35%, #0
 
 export default function App() {
   const g = useGame();
-  const { screen, run, shared, transition } = g;
+  const { screen, run, shared, transition, fx } = g;
+  const reduce = useReducedMotion();
+  // 色即是空：粒子へ解けている最中（次の時代のステージが現れるまで）
+  const dissolving = fx?.type === 'void' && run?.phase === 'micro';
+  const onNext = () => g.dissolveToNext(reduce ? [] : sampleSophonPoints(document.querySelector('.stage')), !!reduce);
 
   const snaps = useMemo(() => (run ? replay(run) : []), [run]);
   const sharedSnaps = useMemo(() => (shared ? replay(shared) : []), [shared]);
@@ -45,7 +51,7 @@ export default function App() {
     if (run.phase === 'macro') {
       content = <EraMacro eraIndex={run.eraIndex} params={params} explosion={isExplosionUnlocked(snaps)} onChoose={g.choose} />;
     } else if (run.phase === 'micro' && snaps[run.eraIndex]) {
-      content = <LifeMicro snap={snaps[run.eraIndex]} onCommit={g.commitPolicies} onNext={g.nextEra} />;
+      content = <LifeMicro snap={snaps[run.eraIndex]} onCommit={g.commitPolicies} onNext={onNext} />;
     } else {
       content = (
         <div className="shared">
@@ -70,6 +76,11 @@ export default function App() {
           color={bgEra?.accent ?? '#c9b8ff'}
           mono={mono}
         />
+        <TesseractLayers
+          eraIndex={inGame ? run.eraIndex : screen === 'shared' ? sharedSnaps.length - 1 : -1}
+          mono={mono}
+          collapseKey={fx?.type === 'void' ? fx.key : undefined}
+        />
         {inGame && run.phase !== 'report' && (
           <button className="home-btn" onClick={() => g.goto('title')} aria-label="タイトルへ">UNIVERSELF</button>
         )}
@@ -77,13 +88,13 @@ export default function App() {
           <AnimatePresence mode="wait" custom={transition} initial={false}>
             <motion.div
               key={key}
-              className="stage"
+              className={`stage ${dissolving ? 'is-dissolving' : ''}`}
               custom={transition}
               variants={stageVariants}
               initial="initial"
               animate="animate"
               exit="exit"
-              onAnimationStart={() => window.scrollTo({ top: 0 })}
+              onAnimationStart={(def) => { if (def === 'animate') window.scrollTo({ top: 0 }); }}
             >
               {content}
             </motion.div>

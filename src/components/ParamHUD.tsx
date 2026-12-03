@@ -1,13 +1,15 @@
 import { motion } from 'framer-motion';
 import { PARAM_META, type ParamKey, type Params } from '../engine/params';
 import { BRAIN_THRESHOLD } from '../engine/simulate';
+import { SophonFrame } from './sophon/SophonFrame';
 
 const KEYS: ParamKey[] = ['tech', 'nature', 'vitality', 'peace', 'population', 'presence'];
 
 export function ParamHUD({ params, compact }: { params: Params; compact?: boolean }) {
   const warn = params.brain > BRAIN_THRESHOLD;
   return (
-    <div className={`hud ${compact ? 'is-compact' : ''}`}>
+    <div className={`hud has-sophon ${compact ? 'is-compact' : ''}`}>
+      <SophonFrame seed="hud" tone={warn ? 'heresy' : 'neutral'} mandala={false} density={0.5} />
       {KEYS.map((k) => (
         <Meter key={k} k={k} value={params[k]} />
       ))}

@@ -13,6 +13,7 @@
   --serif: 'Shippori Mincho', 'Hiragino Mincho ProN', serif;
   --sans: 'Noto Sans JP', 'Hiragino Sans', system-ui, sans-serif;
   --radius: 18px;
+  --chamfer: polygon(10px 0, calc(100% - 10px) 0, 100% 10px, 100% calc(100% - 10px), calc(100% - 10px) 100%, 10px 100%, 0 calc(100% - 10px), 0 10px);
   color-scheme: dark;
 }
 
@@ -119,52 +120,30 @@ p { margin: 0; line-height: 1.85; }
 .choices { display: grid; grid-template-columns: repeat(2, 1fr); gap: 18px; transform-style: preserve-3d; }
 @media (max-width: 720px) { .choices { grid-template-columns: 1fr; } }
 .choice-wrap { transform-style: preserve-3d; }
-.choice { --c: #fff; position: relative; width: 100%; min-height: 180px; text-align: left; padding: 0; border: none; border-radius: var(--radius); background: transparent; cursor: pointer; transform-style: preserve-3d; touch-action: manipulation; }
-.choice__body { position: relative; display: flex; flex-direction: column; gap: 8px; height: 100%; min-height: 180px; padding: 20px 22px; border-radius: var(--radius); background: linear-gradient(160deg, rgba(30, 26, 52, 0.86), rgba(10, 8, 22, 0.9)); backdrop-filter: blur(12px); transform: translateZ(28px); box-shadow: 0 20px 50px rgba(0,0,0,0.45); }
-.choice__deco { position: absolute; inset: 0; border-radius: var(--radius); background-size: cover; background-position: center; opacity: 0.35; transform: translateZ(29px); pointer-events: none; mix-blend-mode: screen; }
-.choice__border { position: absolute; inset: -1.5px; border-radius: calc(var(--radius) + 1.5px); transform: translateZ(26px); }
-.choice__glare { position: absolute; inset: 0; border-radius: var(--radius); transform: translateZ(40px); pointer-events: none; mix-blend-mode: overlay; }
+.choice { --c: #fff; position: relative; width: 100%; min-height: 180px; text-align: left; padding: 0; border: none; background: transparent; cursor: pointer; transform-style: preserve-3d; touch-action: manipulation; }
+.choice__body { position: relative; display: flex; flex-direction: column; gap: 8px; height: 100%; min-height: 180px; padding: 22px 24px; transform: translateZ(28px); transform-style: preserve-3d; }
+.choice__body .sophon { --plate: rgba(16, 13, 34, 0.46); }
+.choice__deco { position: absolute; inset: 0; clip-path: var(--chamfer); background-size: cover; background-position: center; opacity: 0.3; transform: translateZ(29px); pointer-events: none; mix-blend-mode: screen; }
+.choice__glare { position: absolute; inset: 0; clip-path: var(--chamfer); transform: translateZ(40px); pointer-events: none; mix-blend-mode: overlay; }
 .choice__label { font-size: 12px; color: var(--c); display: flex; gap: 6px; align-items: baseline; flex-wrap: wrap; letter-spacing: 0.05em; }
 .choice__label b { font-size: 15px; }
-.choice__label em { font-style: normal; color: var(--ink-faint); margin-left: auto; font-size: 11px; }
-.choice__title { font-family: var(--serif); font-size: 20px; font-weight: 700; transform: translateZ(14px); }
+.choice__label em { font-style: normal; color: var(--ink-faint); margin-left: auto; margin-right: 30px; font-size: 11px; }
+.choice__title { font-family: var(--serif); font-size: 20px; font-weight: 700; transform: translateZ(14px); text-shadow: 0 0 18px rgba(0,0,0,0.6); }
 .choice__text { font-size: 13px; color: var(--ink-dim); line-height: 1.75; }
 .choice__hint { margin-top: auto; font-size: 11px; color: var(--c); opacity: 0.85; border-top: 1px dashed rgba(255,255,255,0.2); padding-top: 8px; }
-
-/* ① 正史：金の静かな枠線 */
 .choice--canon { --c: var(--canon); }
-.choice--canon .choice__border { background: linear-gradient(135deg, #f7e3a1, #a8823a, #f7e3a1, #8a6a2a); background-size: 300% 300%; animation: sheen 6s ease-in-out infinite; }
 .choice--canon .choice__deco { background-image: url(/images/cards/choice-canon.webp); }
-@keyframes sheen { 50% { background-position: 100% 100%; } }
-
-/* ② 別視点：揺れる細線 */
 .choice--alt { --c: var(--alt); }
-.choice--alt .choice__border { border: 1.5px dashed var(--alt); opacity: 0.8; animation: waver 4s ease-in-out infinite; }
 .choice--alt .choice__deco { background-image: url(/images/cards/choice-alt.webp); }
-@keyframes waver { 0%, 100% { transform: translateZ(26px) rotate(0deg); } 25% { transform: translateZ(26px) rotate(0.4deg); } 75% { transform: translateZ(26px) rotate(-0.4deg); } }
-
-/* ③ 加速IF：幾何学グリッドが走る枠 */
 .choice--accel { --c: var(--accel); }
-.choice--accel .choice__border { background: repeating-linear-gradient(90deg, var(--accel) 0 8px, transparent 8px 14px), repeating-linear-gradient(0deg, var(--accel) 0 8px, transparent 8px 14px); background-size: 200% 100%, 100% 200%; animation: gridrun 2.4s linear infinite; opacity: 0.9; }
-.choice--accel .choice__body { background: linear-gradient(160deg, rgba(14, 30, 58, 0.9), rgba(6, 10, 24, 0.92)), repeating-linear-gradient(0deg, rgba(111,183,255,0.06) 0 1px, transparent 1px 20px), repeating-linear-gradient(90deg, rgba(111,183,255,0.06) 0 1px, transparent 1px 20px); background-blend-mode: normal, screen, screen; }
 .choice--accel .choice__deco { background-image: url(/images/cards/choice-accel.webp); }
-@keyframes gridrun { to { background-position: -28px 0, 0 -28px; } }
-
-/* ④ 異端IF：鼓動のような脈動・不規則な光 */
 .choice--heresy { --c: var(--heresy); animation: heartbeat 1.6s ease-in-out infinite; }
-.choice--heresy .choice__border { background: conic-gradient(from var(--a, 0deg), #ff5d7a, #ffb35d, #b95dff, #5dffd1, #ff5d7a); animation: spin 5s linear infinite, flicker 2.7s steps(3) infinite; filter: blur(0.5px); }
-.choice--heresy .choice__body { box-shadow: 0 20px 50px rgba(0,0,0,0.45), 0 0 40px rgba(255, 93, 122, 0.25); }
 .choice--heresy .choice__deco { background-image: url(/images/cards/choice-heresy.webp); }
-.choice--heresy.is-highlight .choice__body { box-shadow: 0 0 80px rgba(255, 93, 122, 0.6), 0 0 160px rgba(255, 179, 93, 0.3); }
-@property --a { syntax: '<angle>'; inherits: false; initial-value: 0deg; }
-@keyframes spin { to { --a: 360deg; } }
-@keyframes flicker { 0% { opacity: 1; } 40% { opacity: 0.6; } 70% { opacity: 0.95; } }
+.choice--heresy.is-highlight .sophon { --glow: 1; }
+.choice--heresy.is-highlight .choice__body { filter: drop-shadow(0 0 30px rgba(255, 93, 122, 0.45)); }
 @keyframes heartbeat { 0%, 100% { scale: 1; } 12% { scale: 1.018; } 24% { scale: 1; } 36% { scale: 1.028; } 50% { scale: 1; } }
-
-/* 現代：無彩色化 */
 .choice--unknown { --c: #e8e8e8; }
-.choice--unknown .choice__border { border: 1px solid rgba(255,255,255,0.45); }
-.choice--unknown .choice__body { background: linear-gradient(160deg, rgba(60, 60, 60, 0.82), rgba(25, 25, 25, 0.9)); }
+.choice--unknown .choice__body .sophon { --plate: rgba(40, 40, 40, 0.55); }
 
 /* ===== Micro ===== */
 .micro { display: flex; flex-direction: column; gap: 22px; max-width: 920px; margin: 0 auto; }
@@ -323,5 +302,112 @@ p { margin: 0; line-height: 1.85; }
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .choice--heresy, .choice__border, .macro.is-present .macro__title { animation: none !important; }
+  .choice--heresy, .macro.is-present .macro__title { animation: none !important; }
+}
+
+
+/* ===================================================================
+   ソフォン（智子）風の次元展開UI
+   極細の光の回路と曼荼羅ライン。線（2D）→ 半透明パネル（3D）へ展開する
+   =================================================================== */
+@property --glow { syntax: '<number>'; inherits: true; initial-value: 0; }
+.has-sophon { position: relative; isolation: isolate; background: transparent !important; border-color: transparent !important; backdrop-filter: none !important; box-shadow: none !important; border-radius: 0 !important; }
+.sophon { --sophon: rgba(190, 215, 255, 0.95); --plate: rgba(12, 10, 28, 0.38); position: absolute; inset: 0; z-index: -1; pointer-events: none; perspective: 700px; transform-style: preserve-3d; transition: --glow 0.45s ease, opacity 0.35s ease; }
+.sophon__plate { position: absolute; inset: 0; background: linear-gradient(160deg, color-mix(in srgb, var(--sophon) 7%, var(--plate)), var(--plate)); backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px); clip-path: var(--chamfer); transform-origin: 50% 50%; }
+.sophon__lines { position: absolute; left: 0; top: 0; overflow: visible; fill: none; stroke: var(--sophon); stroke-width: 0.75; stroke-linecap: round; stroke-linejoin: round; opacity: calc(0.6 + var(--glow) * 0.4); filter: drop-shadow(0 0 calc(var(--glow) * 5px) var(--sophon)); }
+.sophon__frame { stroke-width: 0.8; opacity: 0.75; }
+.sophon__bracket { stroke-width: 1.2; }
+.sophon__ticks { opacity: 0.55; }
+.sophon__trace { stroke-width: 0.6; opacity: calc(0.32 + var(--glow) * 0.55); }
+.sophon__node { fill: var(--sophon); stroke: none; animation: nodeBlink 3.2s ease-in-out infinite; }
+.sophon__runner { stroke-width: 1.6; stroke-dasharray: 0.06 0.94; animation: runner 7s linear infinite; opacity: calc(0.5 + var(--glow) * 0.5); }
+.sophon__mandala { position: absolute; top: -16px; right: -16px; width: 48px; height: 48px; color: var(--sophon); opacity: calc(0.5 + var(--glow) * 0.4); filter: drop-shadow(0 0 calc(var(--glow) * 6px) var(--sophon)); }
+.sophon__mandala svg { width: 100%; height: 100%; animation: mandalaSpin 80s linear infinite; }
+@keyframes nodeBlink { 0%, 100% { opacity: 0.35; } 50% { opacity: calc(0.7 + var(--glow) * 0.3); } }
+@keyframes runner { from { stroke-dashoffset: 1; } to { stroke-dashoffset: 0; } }
+@keyframes mandalaSpin { to { transform: rotate(360deg); } }
+
+/* ホバーで回路が淡く発光する */
+.has-sophon:hover > .sophon, .choice:hover .sophon, .choice:focus-visible .sophon, .policy.is-on > .sophon { --glow: 1; }
+.has-sophon:hover > .sophon .sophon__node, .choice:hover .sophon__node { animation-duration: 1.2s; }
+
+/* 性質ごとの線の違い */
+.sophon--canon { --sophon: #ecc970; }
+.sophon--canon .sophon__runner { animation-duration: 9s; stroke-dasharray: 0.12 0.88; }
+.sophon--alt { --sophon: #9ad1d4; }
+.sophon--alt .sophon__runner { stroke-width: 0.9; stroke-dasharray: 0.012 0.018; animation: runner 40s linear infinite, waver 4s ease-in-out infinite; opacity: 0.7; }
+.sophon--alt .sophon__lines { animation: waverLines 5s ease-in-out infinite; }
+@keyframes waver { 50% { opacity: 0.25; } }
+@keyframes waverLines { 0%, 100% { transform: translate(0, 0); } 30% { transform: translate(0.6px, -0.4px); } 70% { transform: translate(-0.5px, 0.5px); } }
+.sophon--accel { --sophon: #6fb7ff; }
+.sophon--accel .sophon__runner { animation: runner 2.2s steps(14) infinite; stroke-dasharray: 0.03 0.04; }
+.sophon--accel .sophon__plate { background: repeating-linear-gradient(0deg, rgba(111,183,255,0.05) 0 1px, transparent 1px 18px), repeating-linear-gradient(90deg, rgba(111,183,255,0.05) 0 1px, transparent 1px 18px), linear-gradient(160deg, rgba(14, 30, 58, 0.5), var(--plate)); }
+.sophon--heresy { --sophon: #ff6d88; }
+.sophon--heresy .sophon__lines { animation: beatLines 1.6s ease-in-out infinite; }
+.sophon--heresy .sophon__runner { animation-duration: 2.6s; stroke-dasharray: 0.2 0.3; }
+@keyframes beatLines { 0%, 24%, 50%, 100% { filter: drop-shadow(0 0 calc(var(--glow) * 5px) var(--sophon)); stroke-width: 0.75; } 12%, 36% { filter: drop-shadow(0 0 7px var(--sophon)); stroke-width: 1.1; } }
+.sophon--mono { --sophon: #dedede; }
+.sophon--mono .sophon__runner { animation-duration: 14s; }
+.sophon--warm { --sophon: #ffbe95; }
+.sophon--neutral .sophon__runner { animation-duration: 12s; }
+
+/* 既存パネルの余白調整 */
+.archive.has-sophon { padding: 24px 26px; }
+.hud.has-sophon { padding: 14px 16px; }
+.hud.has-sophon .sophon { --plate: rgba(10, 8, 24, 0.5); }
+.log.has-sophon { padding: 14px 18px; }
+.log.has-sophon .log__avatar { border-radius: 3px; background: color-mix(in srgb, var(--ink) 10%, transparent); box-shadow: inset 0 0 0 1px rgba(255,255,255,0.25); }
+.compare__row.has-sophon { padding: 16px; }
+.report__score.has-sophon { padding: 18px 30px; }
+.chart.has-sophon { padding: 20px; }
+.policy.has-sophon { padding: 16px 14px; }
+.deck__foot { border-radius: 0; clip-path: var(--chamfer); }
+
+/* ===================================================================
+   テッセラクト風の時間の層
+   =================================================================== */
+.tesseract { position: fixed; inset: 0; z-index: -1; pointer-events: none; overflow: hidden; perspective: 1600px; perspective-origin: 50% 45%; transition: filter 1.4s ease; }
+.tesseract.is-mono { filter: grayscale(1); }
+.tesseract__space { position: absolute; inset: 0; transform-style: preserve-3d; }
+.tesseract__layer { --acc: #c9b8ff; position: absolute; inset: 9vh 7vw; border: 1px solid color-mix(in srgb, var(--acc) 40%, transparent); background: linear-gradient(180deg, color-mix(in srgb, var(--acc) 5%, transparent), transparent 40%, color-mix(in srgb, var(--acc) 4%, transparent));
+  box-shadow: 0 0 0 10px rgba(255, 255, 255, 0.012), 0 0 0 11px color-mix(in srgb, var(--acc) 10%, transparent), 0 0 0 26px rgba(255, 255, 255, 0.008), 0 0 0 27px color-mix(in srgb, var(--acc) 6%, transparent), 0 0 60px color-mix(in srgb, var(--acc) 12%, transparent), inset 0 0 80px color-mix(in srgb, var(--acc) 8%, transparent); }
+.tesseract__layer.is-now { border-style: solid; border-color: color-mix(in srgb, var(--acc) 22%, transparent); background: none; box-shadow: 0 0 0 6px rgba(255,255,255,0.01), 0 0 0 7px color-mix(in srgb, var(--acc) 8%, transparent); }
+.tesseract__layer.is-future { border: 1px dashed rgba(255, 255, 255, 0.35); background: none; box-shadow: 0 0 0 14px rgba(255, 255, 255, 0.008), 0 0 0 15px rgba(255, 255, 255, 0.05); }
+.tesseract__layer.is-blank { border: 1px solid rgba(247, 246, 241, 0.55); background: rgba(247, 246, 241, 0.06); }
+.tesseract__label { position: absolute; top: 10px; left: 14px; font-family: var(--serif); font-size: 11px; letter-spacing: 0.3em; color: color-mix(in srgb, var(--acc) 80%, white); opacity: 0.8; white-space: nowrap; }
+.is-future .tesseract__label { color: rgba(255, 255, 255, 0.6); }
+.tesseract__corner::before, .tesseract__corner::after { content: ''; position: absolute; width: 22px; height: 22px; border: 1px solid var(--acc); opacity: 0.7; }
+.tesseract__corner::before { right: -1px; top: -1px; border-left: none; border-bottom: none; }
+.tesseract__corner::after { left: -1px; bottom: -1px; border-right: none; border-top: none; }
+/* 時間軸：層と層を貫く極細の光線（rotateY(90deg) で Z 軸方向へ伸ばす） */
+.tesseract__axis { position: absolute; height: 1px; transform-origin: 0 50%; transform: rotateY(90deg); background-image: linear-gradient(90deg, rgba(210, 225, 255, 0.05), rgba(210, 225, 255, 0.75) 50%, rgba(210, 225, 255, 0.05)); background-size: 360px 100%; animation: axisFlow 3.6s linear infinite; opacity: 0.65; }
+.tesseract__axis--tl { left: 7vw; top: 9vh; }
+.tesseract__axis--tr { left: 93vw; top: 9vh; }
+.tesseract__axis--br { left: 93vw; top: 91vh; }
+.tesseract__axis--bl { left: 7vw; top: 91vh; }
+.tesseract__axis--c { left: 50vw; top: 50vh; opacity: 0.4; }
+@keyframes axisFlow { from { background-position: 360px 0; } to { background-position: 0 0; } }
+
+/* ===================================================================
+   色即是空 × 引きのカメラ
+   =================================================================== */
+.stage.is-dissolving .sophon { opacity: 0; visibility: hidden; transition: opacity 0.3s ease, visibility 0s linear 0.3s; }
+.stage.is-dissolving .sophon__plate { backdrop-filter: none; -webkit-backdrop-filter: none; }
+.stage.is-dissolving > * { opacity: 0.55; transition: opacity 0.4s ease; }
+.fx--void { z-index: 60; }
+.void__canvas { position: absolute; inset: 0; width: 100%; height: 100%; }
+.void__mandala { position: absolute; left: 50%; top: 50%; width: 70vmin; height: 70vmin; margin: -35vmin 0 0 -35vmin; color: rgba(225, 215, 255, 0.85); filter: drop-shadow(0 0 6px rgba(200, 180, 255, 0.6)); }
+.void__mandala svg { width: 100%; height: 100%; }
+.void__ring { position: absolute; left: 50%; top: 50%; width: 30vmin; height: 30vmin; margin: -15vmin 0 0 -15vmin; border-radius: 50%; border: 1px solid rgba(255, 255, 255, 0.8); box-shadow: 0 0 30px rgba(200, 180, 255, 0.5), inset 0 0 30px rgba(200, 180, 255, 0.3); }
+
+@media (max-width: 640px) {
+  .sophon__mandala { width: 36px; height: 36px; top: -12px; right: -12px; }
+  .tesseract__layer { inset: 12vh 5vw; }
+  .tesseract__axis--tl, .tesseract__axis--bl { left: 5vw; }
+  .tesseract__axis--tr, .tesseract__axis--br { left: 95vw; }
+  .tesseract__axis--tl, .tesseract__axis--tr { top: 12vh; }
+  .tesseract__axis--bl, .tesseract__axis--br { top: 88vh; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .sophon__runner, .sophon__node, .sophon__mandala svg, .sophon__lines, .tesseract__axis { animation: none !important; }
 }

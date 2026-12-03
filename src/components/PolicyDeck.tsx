@@ -2,7 +2,10 @@ import { motion } from 'framer-motion';
 import { useState } from 'react';
 import { MAX_POLICIES, MIN_POLICIES, policiesFor } from '../data/policies';
 import { PARAM_META, type ParamKey } from '../engine/params';
-import type { EraGroup } from '../engine/types';
+import type { EraGroup, Policy } from '../engine/types';
+import { SophonFrame, type SophonTone } from './sophon/SophonFrame';
+
+const TAG_TONE: Record<Policy['tag'], SophonTone> = { control: 'accel', presence: 'warm', growth: 'neutral', nature: 'alt', chaos: 'heresy' };
 
 const TAG_LABEL = { control: '秩序・管理', presence: '今ここ', growth: '発展', nature: '自然・身体', chaos: '予定調和の破壊' } as const;
 const GROUP_TITLE: Record<EraGroup, string> = { cosmos: '宇宙の法則を選ぶ', life: '生態のルールを選ぶ', human: '社会のルール（ポリシー）を選ぶ' };
@@ -30,14 +33,15 @@ export function PolicyDeck({ group, onCommit }: { group: EraGroup; onCommit: (id
             <motion.button
               type="button"
               key={p.id}
-              className={`policy policy--${p.tag} ${on ? 'is-on' : ''}`}
+              className={`policy policy--${p.tag} has-sophon ${on ? 'is-on' : ''}`}
               onClick={() => toggle(p.id)}
-              initial={{ opacity: 0, y: 30, rotateX: -40 }}
-              animate={{ opacity: 1, y: on ? -6 : 0, rotateX: 0 }}
+              initial={{ opacity: 0, y: 16 }}
+              animate={{ opacity: 1, y: on ? -6 : 0 }}
               transition={{ delay: i * 0.04, type: 'spring', stiffness: 220, damping: 20 }}
               whileHover={{ y: -4 }}
               aria-pressed={on}
             >
+              <SophonFrame seed={p.id} tone={TAG_TONE[p.tag]} delay={i * 0.04} mandala={p.tag === 'presence'} density={0.6} />
               <span className="policy__icon">{p.icon}</span>
               <span className="policy__tag">{TAG_LABEL[p.tag]}</span>
               <span className="policy__name">{p.name}</span>

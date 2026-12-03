@@ -8,6 +8,7 @@ import { Badge } from './Badge';
 import { KIND_LABEL } from './ChoiceCard3D';
 import { ParamChart } from './ParamChart';
 import { ParamHUD } from './ParamHUD';
+import { SophonFrame } from './sophon/SophonFrame';
 
 export function ReportView({ run, snaps, readonly }: { run: RunInput; snaps: EraSnapshot[]; readonly?: boolean }) {
   const ending = determineEnding(snaps);
@@ -39,7 +40,8 @@ export function ReportView({ run, snaps, readonly }: { run: RunInput; snaps: Era
         <span className="report__kicker">{readonly ? '共有された世界線' : '振り返りレポート'} ── 世界線 Δ-{worldlineId(run.choices)}</span>
         <h2 className="report__ending">{ending.name}</h2>
         <p className="report__endingtext">{ending.text}</p>
-        <div className="report__score">
+        <div className="report__score has-sophon">
+          <SophonFrame seed="score" tone="warm" delay={0.4} />
           <span>今ここの実感スコア</span>
           <b>{presenceScore(snaps)}</b>
           <small>数値的な発展とは別に、住民が「今を生きている」と感じられた度合い</small>
@@ -55,12 +57,13 @@ export function ReportView({ run, snaps, readonly }: { run: RunInput; snaps: Era
         {rows.map((r, i) => (
           <motion.div
             key={i}
-            className={`compare__row compare__row--${r.kind}`}
+            className={`compare__row compare__row--${r.kind} has-sophon`}
             initial={{ opacity: 0, x: -20 }}
             whileInView={{ opacity: 1, x: 0 }}
             viewport={{ once: true }}
             transition={{ duration: 0.5 }}
           >
+            <SophonFrame seed={`row${i}`} tone={r.kind} mandala={false} density={0.5} />
             <span className="compare__era"><small>{r.epoch}</small>{r.eraTitle}</span>
             <span className="compare__canon">{r.canon}</span>
             <span className="compare__yours">

@@ -7,7 +7,17 @@ import { encodeWorld } from '../engine/share';
 
 export type Screen = 'title' | 'game' | 'timeline' | 'codex' | 'shared';
 export type Phase = 'macro' | 'micro' | 'report';
-export type Transition = 'fade' | 'depth' | 'shift' | 'descend' | 'ascend';
+export type Transition = 'fade' | 'depth' | 'shift' | 'descend' | 'ascend' | 'void';
+
+/** 色即是空：解けていく回路の点 */
+export interface VoidPoint { x: number; y: number; c: string }
+
+export interface Fx {
+  type: 'depth' | 'shift' | 'void';
+  key: number;
+  label?: string;
+  points?: VoidPoint[];
+}
 
 export interface Run extends RunInput {
   eraIndex: number;
@@ -35,13 +45,15 @@ interface GameState {
   badges: string[];
   /** 演出用（永続化しない） */
   transition: Transition;
-  fx: { type: 'depth' | 'shift'; key: number; label?: string } | null;
+  fx: Fx | null;
   shared: RunInput | null;
 
   newRun: () => void;
   choose: (choiceIndex: number) => void;
   commitPolicies: (ids: string[]) => void;
   nextEra: () => void;
+  /** 回路を粒子に解き、カメラを引いてから次の時代へ */
+  dissolveToNext: (points: VoidPoint[], reduce?: boolean) => void;
   goto: (screen: Screen) => void;
   openShared: (run: RunInput | null) => void;
   clearFx: () => void;
@@ -121,7 +133,7 @@ export const useGame = create<GameState>()(
           };
           set((s) => ({
             run: { ...run, phase: 'report' },
-            transition: 'ascend',
+            transition: 'void',
             codex: [entry, ...s.codex.filter((c) => c.id !== entry.id)].slice(0, 60),
             badges: uniq([...s.badges, ...earnedBadges(snaps)]),
           }));
@@ -129,9 +141,18 @@ export const useGame = create<GameState>()(
         }
         set({
           run: { ...run, eraIndex: run.eraIndex + 1, phase: 'macro' },
-          transition: 'depth',
-          fx: { type: 'depth', key: Date.now() },
+          transition: 'void',
         });
+      },
+
+      dissolveToNext: (points, reduce) => {
+        if (get().fx?.type === 'void') return;
+        if (reduce) {
+          get().nextEra();
+          return;
+        }
+        set({ fx: { type: 'void', key: Date.now(), points } });
+        setTimeout(() => get().nextEra(), 420);
       },
 
       goto: (screen) => set({ screen, transition: 'fade' }),

@@ -2,6 +2,9 @@ import { motion } from 'framer-motion';
 import type { LifeLog } from '../engine/types';
 import type { EraEvent } from '../engine/simulate';
 import { PARAM_META, type Effects, type ParamKey } from '../engine/params';
+import { SophonFrame, type SophonTone } from './sophon/SophonFrame';
+
+const MOOD_TONE: Record<LifeLog['mood'], SophonTone> = { calm: 'warm', joy: 'canon', tense: 'heresy', void: 'mono', wild: 'heresy' };
 
 export function LifeFeed({ logs, events, delta }: { logs: LifeLog[]; events: EraEvent[]; delta: Effects }) {
   return (
@@ -11,11 +14,12 @@ export function LifeFeed({ logs, events, delta }: { logs: LifeLog[]; events: Era
         {logs.map((l, i) => (
           <motion.li
             key={i}
-            className={`log log--${l.mood}`}
+            className={`log log--${l.mood} has-sophon`}
             initial={{ opacity: 0, y: 16, filter: 'blur(6px)' }}
             animate={{ opacity: 1, y: 0, filter: 'blur(0px)' }}
             transition={{ delay: 0.2 + i * 0.35, duration: 0.6 }}
           >
+            <SophonFrame seed={`${l.speaker}${i}`} tone={MOOD_TONE[l.mood]} delay={0.1 + i * 0.35} mandala={false} density={0.5} />
             <span className="log__avatar">{l.speaker.slice(0, 1)}</span>
             <div>
               <span className="log__who">{l.speaker}</span>

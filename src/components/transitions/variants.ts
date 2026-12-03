@@ -18,12 +18,14 @@ export const stageVariants: Variants = {
       case 'shift': return { opacity: 0, x: '55%', skewX: -18, rotateY: -40, scale: 0.9, filter: F(8, 140) };
       case 'descend': return { opacity: 0, scale: 1.35, y: '6%', filter: F(18) };
       case 'ascend': return { opacity: 0, scale: 0.75, y: '-6%', filter: F(14) };
+      // 巨大な次の次元が現れる
+      case 'void': return { opacity: 0, scale: 1.9, filter: F(0) };
       default: return { opacity: 0, filter: F(0) };
     }
   },
   animate: {
     opacity: 1, scale: 1, z: 0, x: 0, y: 0, skewX: 0, rotateX: 0, rotateY: 0, filter: F(0),
-    transition: { duration: 0.9, ease },
+    transition: { duration: 1, ease },
   },
   exit: (t: Transition) => {
     switch (t) {
@@ -31,6 +33,8 @@ export const stageVariants: Variants = {
       case 'shift': return { opacity: 0, x: '-55%', skewX: 18, rotateY: 40, scale: 0.9, filter: F(10, -120), transition: { duration: 0.6, ease: 'easeIn' } };
       case 'descend': return { opacity: 0, scale: 1.8, y: '-12%', filter: F(16), transition: { duration: 0.55, ease: 'easeIn' } };
       case 'ascend': return { opacity: 0, scale: 0.6, y: '10%', filter: F(12), transition: { duration: 0.5, ease: 'easeIn' } };
+      // カメラが後ろへ大きく引き、今の空間が極小の点になる
+      case 'void': return { opacity: [1, 0.9, 0], scale: 0.02, transition: { duration: 0.85, ease: [0.55, 0, 0.9, 0.4] } };
       default: return { opacity: 0, transition: { duration: 0.3 } };
     }
   },

@@ -1,6 +1,7 @@
 import { ERAS } from '../data/eras';
 import { INITIAL_PARAMS, PARAM_META, type ParamKey } from '../engine/params';
 import type { EraSnapshot } from '../engine/simulate';
+import { SophonFrame } from './sophon/SophonFrame';
 
 const KEYS: ParamKey[] = ['tech', 'nature', 'vitality', 'peace', 'brain'];
 
@@ -11,7 +12,8 @@ export function ParamChart({ snaps }: { snaps: EraSnapshot[] }) {
   const x = (i: number) => P + (i / Math.max(1, ERAS.length)) * (W - P * 2);
   const y = (v: number) => H - P - (v / 100) * (H - P * 2);
   return (
-    <figure className="chart">
+    <figure className="chart has-sophon">
+      <SophonFrame seed="chart" tone="neutral" delay={0.2} />
       <svg viewBox={`0 0 ${W} ${H}`} role="img" aria-label="パラメータ推移">
         {[0, 50, 100].map((v) => (
           <g key={v}>

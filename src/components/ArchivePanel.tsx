@@ -1,6 +1,7 @@
 import { AnimatePresence, motion } from 'framer-motion';
 import { useState } from 'react';
 import type { Era } from '../engine/types';
+import { SophonFrame } from './sophon/SophonFrame';
 
 const TABS = [
   { k: 'background', label: '背景' },
@@ -12,7 +13,8 @@ export function ArchivePanel({ era }: { era: Era }) {
   const [tab, setTab] = useState<(typeof TABS)[number]['k']>('background');
   if (!era.archive) return <BlankArchive />;
   return (
-    <section className="archive">
+    <section className="archive has-sophon">
+      <SophonFrame seed={`archive-${era.id}`} tone="neutral" />
       <header className="archive__head">
         <span className="archive__kicker">{era.isFuture ? '未来予測アーカイブ' : '史実アーカイブ'}</span>
         <div className="archive__tabs" role="tablist">

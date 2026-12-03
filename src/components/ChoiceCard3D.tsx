@@ -1,6 +1,7 @@
 import { motion, useMotionTemplate, useMotionValue, useSpring, useTransform } from 'framer-motion';
 import type { PointerEvent } from 'react';
 import type { Choice, ChoiceKind } from '../engine/types';
+import { SophonFrame } from './sophon/SophonFrame';
 
 export const KIND_LABEL: Record<ChoiceKind, { no: string; name: string; tone: string }> = {
   canon: { no: '①', name: '正史ルート', tone: '史実の王道' },
@@ -42,8 +43,8 @@ export function ChoiceCard3D({ choice, index, unknown, hint, highlight, onSelect
   return (
     <motion.div
       className="choice-wrap"
-      initial={{ opacity: 0, y: 40, rotateX: -30, z: -200 }}
-      animate={{ opacity: 1, y: 0, rotateX: 0, z: 0 }}
+      initial={{ opacity: 0, y: 24, z: -120 }}
+      animate={{ opacity: 1, y: 0, z: 0 }}
       transition={{ delay: 0.35 + index * 0.1, duration: 0.7, ease: [0.22, 1, 0.36, 1] }}
     >
       <motion.button
@@ -56,9 +57,9 @@ export function ChoiceCard3D({ choice, index, unknown, hint, highlight, onSelect
         whileTap={{ scale: 0.97 }}
         onClick={onSelect}
       >
-        <span className="choice__border" aria-hidden="true" />
         <span className="choice__deco" aria-hidden="true" />
-        <span className="choice__body">
+        <span className="choice__body has-sophon">
+          <SophonFrame tone={unknown ? 'mono' : choice.kind} seed={choice.title} delay={0.3 + index * 0.12} />
           <span className="choice__label">
             {unknown ? (
               <><b>？</b>ラベルなし</>
